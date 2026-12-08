@@ -7,14 +7,22 @@ Single source of truth for thresholds, DB, Slack, and OpenAI settings.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+# Repo root (…/Fin-Guard-Analytics). Paths are resolved from here so the
+# backend works no matter which directory it is launched from.
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR     = PROJECT_ROOT / "data"
 
 
 class Settings(BaseSettings):
     # ─── Pydantic v2 config (replaces the deprecated inner class Config) ───────
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=str(PROJECT_ROOT / ".env"),
         env_file_encoding="utf-8",
         populate_by_name=True,
         extra="ignore",           # silently ignore unknown env vars

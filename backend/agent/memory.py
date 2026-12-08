@@ -17,7 +17,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Optional
 
-STATE_FILE = Path(__file__).parent.parent / "data" / "processed" / "agent_state.json"
+from agent.config import DATA_DIR
+
+STATE_FILE = DATA_DIR / "processed" / "agent_state.json"
 
 
 @dataclass

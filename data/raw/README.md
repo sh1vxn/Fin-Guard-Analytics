@@ -11,7 +11,7 @@ Place raw CSV files from Kaggle or BigQuery here before running ETL.
 ## Data Sources
 - **Kaggle**: https://www.kaggle.com/datasets/sgpjesus/bank-account-fraud-dataset-neurips-2022
 - **Alternative**: https://www.kaggle.com/datasets/laotse/credit-risk-dataset
-- **Synthetic**: Run `python scripts/generate_sample_data.py` to generate 5K/12K/60K rows
+- **Synthetic**: Run `python run.py data` to generate 5K/12K/60K rows
 
 ## Column Requirements
-See `sql/01_schema/create_staging_tables.sql` for exact column names expected.
+See `backend/sql/01_schema/create_staging_tables.sql` for exact column names expected.

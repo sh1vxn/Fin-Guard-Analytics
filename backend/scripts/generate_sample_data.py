@@ -7,7 +7,7 @@ Generates realistic sample CSV files for:
   - transactions.csv
   - loan_products.csv
 
-Run: python scripts/generate_sample_data.py
+Run: python run.py data
 Output goes to: data/raw/
 """
 
@@ -28,7 +28,7 @@ random.seed(42)
 if HAS_NUMPY:
     np.random.seed(42)
 
-OUTPUT_DIR = Path(__file__).parent.parent / "data" / "raw"
+OUTPUT_DIR = Path(__file__).resolve().parents[2] / "data" / "raw"   # <repo>/data/raw
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # --- Config ---

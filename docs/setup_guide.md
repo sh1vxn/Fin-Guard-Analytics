@@ -47,7 +47,7 @@ docker ps
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+python run.py install
 ```
 
 ---
@@ -55,28 +55,26 @@ pip install -r requirements.txt
 ## Step 4: Generate Data & Build the Warehouse
 
 ```bash
-# Synthetic CSVs (5K customers, 12K loans, 60K transactions) → data/raw/
-python scripts/generate_sample_data.py
-
-# Schema → load CSVs into staging → ETL → KPI views → investigation functions
-python scripts/setup_database.py
+# Generates synthetic CSVs (5K customers, 12K loans, 60K transactions) → data/raw/
+# then builds: schema → load CSVs into staging → ETL → KPI views → investigation functions
+python run.py setup
 ```
 
-`setup_database.py` is safe to re-run. It prints the current KPI snapshot when it finishes.
+`python run.py setup` is safe to re-run. It prints the current KPI snapshot when it finishes.
 
 <details>
 <summary>Manual alternative with psql</summary>
 
 ```bash
-psql -h localhost -U fingard -d fingard_db -f sql/01_schema/create_star_schema.sql
-psql -h localhost -U fingard -d fingard_db -f sql/01_schema/create_staging_tables.sql
+psql -h localhost -U fingard -d fingard_db -f backend/sql/01_schema/create_star_schema.sql
+psql -h localhost -U fingard -d fingard_db -f backend/sql/01_schema/create_staging_tables.sql
 psql -h localhost -U fingard -d fingard_db -c "\COPY staging.raw_loan_products (product_code,product_name,category,sub_category,interest_rate_min,interest_rate_max,min_tenure_months,max_tenure_months,is_secured,collateral_type) FROM 'data/raw/loan_products.csv' CSV HEADER"
 psql -h localhost -U fingard -d fingard_db -c "\COPY staging.raw_customers (customer_id,first_name,last_name,date_of_birth,gender,email,phone,employment_status,annual_income,credit_score,city,state,country) FROM 'data/raw/customers.csv' CSV HEADER"
 psql -h localhost -U fingard -d fingard_db -c "\COPY staging.raw_loans (loan_id,customer_id,product_code,issue_date,maturity_date,principal_amount,interest_rate,tenure_months,loan_status,days_past_due,outstanding_balance) FROM 'data/raw/loans.csv' CSV HEADER"
 psql -h localhost -U fingard -d fingard_db -c "\COPY staging.raw_transactions (transaction_id,customer_id,loan_id,transaction_date,transaction_type,amount,currency,fee_amount,city,state,country) FROM 'data/raw/transactions.csv' CSV HEADER"
-psql -h localhost -U fingard -d fingard_db -f sql/02_etl/load_and_transform.sql
-psql -h localhost -U fingard -d fingard_db -f sql/04_kpis/create_kpi_views.sql
-psql -h localhost -U fingard -d fingard_db -f sql/05_anomaly/anomaly_detection.sql
+psql -h localhost -U fingard -d fingard_db -f backend/sql/02_etl/load_and_transform.sql
+psql -h localhost -U fingard -d fingard_db -f backend/sql/04_kpis/create_kpi_views.sql
+psql -h localhost -U fingard -d fingard_db -f backend/sql/05_anomaly/anomaly_detection.sql
 ```
 </details>
 
@@ -85,7 +83,7 @@ psql -h localhost -U fingard -d fingard_db -f sql/05_anomaly/anomaly_detection.s
 ## Step 5: Run the AI Agent
 
 ```bash
-python -m agent.main
+python run.py agent
 ```
 
 The agent will:
@@ -99,7 +97,7 @@ The agent will:
 ## Step 6: Generate Excel Report
 
 ```bash
-python scripts/generate_excel_report.py
+python run.py report
 # Output: excel/reports/FinGuard_Report_<date>.xlsx
 ```
 
@@ -107,7 +105,7 @@ python scripts/generate_excel_report.py
 
 ## Step 7: View the Web Dashboard
 
-Open `dashboard/index.html` in any modern browser.
+Run `python run.py frontend` (or open `frontend/index.html` in any modern browser).
 
 No server required – the dashboard uses Chart.js via CDN with simulated data.
 For live data, point it to a REST API wrapper around your KPI views.

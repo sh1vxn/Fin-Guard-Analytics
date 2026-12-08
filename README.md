@@ -153,51 +153,44 @@ The autonomous AI agent is the most powerful piece of this project. Here's its d
 ```
 Fin-Guard-Analytics/
 │
-├── 📂 data/
-│   ├── raw/                    # Generated / raw CSV files (git-ignored)
-│   └── processed/              # Agent state & logs (git-ignored)
+├── run.py                      # ▶ One entry point for everything (see Quick Start)
 │
-├── 📂 sql/
-│   ├── 01_schema/              # DDL – create tables, star schema
-│   ├── 02_etl/                 # ETL transformation scripts
-│   ├── 03_eda/                 # Exploratory SQL queries
-│   ├── 04_kpis/                # KPI calculation views & stored procedures
-│   └── 05_anomaly/             # Anomaly detection SQL logic
+├── 📂 backend/                 # Python + SQL: database, ETL, AI agent, reports
+│   ├── requirements.txt        # Python dependencies
+│   ├── 📂 agent/               # AI monitoring agent
+│   │   ├── main.py             # Agent entry point (scheduler loop)
+│   │   ├── config.py           # Settings loaded from .env
+│   │   ├── monitor.py          # KPI polling & threshold checks
+│   │   ├── investigator.py     # Root-cause SQL + GPT summary
+│   │   ├── notifier.py         # Slack alert dispatcher
+│   │   ├── memory.py           # Alert state (no duplicate alerts)
+│   │   └── 📂 tools/           # LangChain tools (SQL, KPI, alert)
+│   ├── 📂 sql/
+│   │   ├── 01_schema/          # Star schema + staging tables
+│   │   ├── 02_etl/             # Staging → warehouse transform
+│   │   ├── 03_eda/             # Exploratory queries
+│   │   ├── 04_kpis/            # KPI views
+│   │   └── 05_anomaly/         # Investigation functions & outliers
+│   └── 📂 scripts/
+│       ├── generate_sample_data.py   # Synthetic CSV data
+│       ├── setup_database.py         # One-shot warehouse build
+│       └── generate_excel_report.py  # Excel KPI report
 │
-├── 📂 scripts/
-│   ├── generate_sample_data.py # Synthetic loan / transaction data
-│   ├── setup_database.py       # One-shot warehouse build
-│   └── generate_excel_report.py# Excel KPI report
-│
-├── 📂 powerbi/
-│   └── README.md               # Power BI connection & usage guide
-│
-├── 📂 agent/
-│   ├── main.py                 # Entry point for the AI agent
-│   ├── monitor.py              # KPI polling & threshold logic
-│   ├── investigator.py         # Root-cause SQL investigation
-│   ├── notifier.py             # Slack alert dispatcher
-│   ├── config.py               # Config + secrets loader
-│   ├── memory.py               # Agent memory / state store
-│   └── tools/                  # LangChain tool definitions
-│       ├── sql_tool.py
-│       ├── kpi_tool.py
-│       └── alert_tool.py
-│
-├── 📂 dashboard/               # Standalone HTML/JS dashboard (web preview)
+├── 📂 frontend/                # Web dashboard (HTML / CSS / Chart.js)
 │   ├── index.html
 │   ├── app.js
 │   └── styles.css
 │
-├── 📂 docs/
-│   ├── architecture.md         # System design & data flow
-│   ├── kpi_definitions.md      # KPI formulas & business rules
-│   └── setup_guide.md          # Step-by-step environment setup
+├── 📂 data/                    # Generated at runtime (git-ignored)
+│   ├── raw/                    # Sample CSVs
+│   └── processed/              # Agent state & logs
+├── 📂 excel/reports/           # Generated Excel reports (git-ignored)
+├── 📂 docs/                    # Architecture, KPI definitions, setup guide
+├── 📂 powerbi/                 # Power BI connection guide
 │
-├── .env.example                # Template for environment variables
-├── requirements.txt            # Python dependencies
-├── docker-compose.yml          # PostgreSQL + pgAdmin stack
-└── README.md                   # This file
+├── docker-compose.yml          # PostgreSQL + pgAdmin
+├── .env.example                # Settings template → copy to .env
+└── README.md
 ```
 
 ---
@@ -209,41 +202,38 @@ Fin-Guard-Analytics/
 - PostgreSQL 15+ (via Docker, or a local install)
 - *Optional:* OpenAI API key (AI summaries) and a Slack webhook (alerts). Without them the agent still runs: it logs raw SQL findings and skips Slack.
 
-### Step 1 — Configure Secrets
+All commands run from the project root folder.
+
+### 1 — Configure settings
 ```bash
-cp .env.example .env
+cp .env.example .env          # Windows: copy .env.example .env
 # Edit .env: set DB_PASSWORD (and optionally OPENAI_API_KEY, SLACK_WEBHOOK_URL)
 ```
 
-### Step 2 — Start PostgreSQL
+### 2 — Start PostgreSQL
 ```bash
 docker compose up -d
 ```
 *(Or point `DB_HOST` / `DB_PORT` in `.env` at your own PostgreSQL server.)*
 
-### Step 3 — Install Python Dependencies
+### 3 — Install Python packages
 ```bash
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
-pip install -r requirements.txt
+python run.py install
 ```
 
-### Step 4 — Generate Sample Data & Build the Warehouse
-```bash
-python scripts/generate_sample_data.py   # writes CSVs to data/raw/
-python scripts/setup_database.py         # schema → load CSVs → ETL → KPI views → functions
-```
+### 4 — Run it
 
-### Step 5 — Launch the AI Agent Monitor
-```bash
-python -m agent.main
-```
+| Command | What it does |
+|---|---|
+| `python run.py setup` | Generate sample data **and** build the database (first time) |
+| `python run.py agent` | ▶ **Backend** – start the AI monitoring agent (Ctrl+C to stop) |
+| `python run.py frontend` | ▶ **Frontend** – open the web dashboard in your browser |
+| `python run.py report` | Build the Excel report → `excel/reports/` |
+| `python run.py data` | Only regenerate the sample CSVs |
 
-### Step 6 — Excel Report & Web Dashboard
-```bash
-python scripts/generate_excel_report.py  # writes excel/reports/FinGuard_Report_<date>.xlsx
-```
-Open `dashboard/index.html` in your browser.
+> The web dashboard currently shows simulated demo data; it is not yet connected to the backend database.
 
 ---
 

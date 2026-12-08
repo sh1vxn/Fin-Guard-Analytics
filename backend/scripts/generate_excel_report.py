@@ -7,7 +7,7 @@ Exports KPI data from PostgreSQL to Excel with:
   - Charts (line + bar)
   - Data validation per sheet
 
-Run: python scripts/generate_excel_report.py
+Run: python run.py report
 Output: excel/reports/FinGuard_Report_<date>.xlsx
 """
 
@@ -24,9 +24,9 @@ import xlsxwriter
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from agent.config import settings
+from agent.config import settings, PROJECT_ROOT
 
-OUTPUT_DIR = Path(__file__).parent.parent / "excel" / "reports"
+OUTPUT_DIR = PROJECT_ROOT / "excel" / "reports"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 engine = sa.create_engine(settings.db_url)

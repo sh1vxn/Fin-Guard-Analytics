@@ -7,7 +7,7 @@ Orchestrates the full monitoring loop:
   3. Investigator result is sent via SlackNotifier
   4. State is persisted to disk after every poll
 
-Run (from the project root): python -m agent.main   (or: python agent/main.py)
+Run from the project root:  python run.py agent
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from rich.table import Table
 from rich import box
 from apscheduler.schedulers.blocking import BlockingScheduler
 
-from agent.config import settings
+from agent.config import settings, DATA_DIR
 from agent.memory import AgentState
 from agent.monitor import KPIMonitor, ThresholdBreach
 from agent.investigator import Investigator
@@ -43,7 +43,7 @@ logger.add(
     colorize=True,
 )
 logger.add(
-    "data/processed/agent.log",
+    str(DATA_DIR / "processed" / "agent.log"),
     rotation="10 MB",
     retention="14 days",
     level="DEBUG",

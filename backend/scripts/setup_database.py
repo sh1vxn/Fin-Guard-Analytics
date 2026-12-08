@@ -8,8 +8,7 @@ Builds the whole warehouse from scratch:
   4. KPI views                       (sql/04_kpis)
   5. Investigation functions         (sql/05_anomaly)
 
-Run from the project root (after `python scripts/generate_sample_data.py`):
-    python scripts/setup_database.py
+Run (after generating data):  python run.py setup
 """
 
 from __future__ import annotations
@@ -19,12 +18,13 @@ from pathlib import Path
 
 import psycopg2
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-from agent.config import settings  # noqa: E402
+BACKEND = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BACKEND))
+from agent.config import settings, PROJECT_ROOT, DATA_DIR  # noqa: E402
 
-SQL_DIR = ROOT / "sql"
-RAW_DIR = ROOT / "data" / "raw"
+ROOT    = PROJECT_ROOT
+SQL_DIR = BACKEND / "sql"
+RAW_DIR = DATA_DIR / "raw"
 
 SCHEMA_FILES = [
     SQL_DIR / "01_schema" / "create_star_schema.sql",
@@ -65,7 +65,7 @@ def load_csv(cur, csv_path: Path, table: str) -> None:
 def main() -> None:
     missing = [n for n in CSV_TABLES if not (RAW_DIR / n).exists()]
     if missing:
-        sys.exit(f"Missing CSVs in data/raw: {missing}\nRun: python scripts/generate_sample_data.py")
+        sys.exit(f"Missing CSVs in data/raw: {missing}\nRun: python run.py data")
 
     print(f"Connecting to {settings.db_host}:{settings.db_port}/{settings.db_name} as {settings.db_user}")
     conn = psycopg2.connect(
