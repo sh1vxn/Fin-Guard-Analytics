@@ -11,6 +11,13 @@
   <img src="https://img.shields.io/badge/LangChain-AI%20Agent-orange?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Power%20BI-Dashboard-F2C811?style=for-the-badge&logo=powerbi" />
   <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker" />
+  <img src="https://img.shields.io/badge/License-All%20Rights%20Reserved-red?style=for-the-badge" />
+</p>
+
+<p align="center">
+  <img src="docs/images/dashboard.png" alt="Fin-Guard Analytics live dashboard: KPI cards, breach alerts, default-rate trend, risk mix and PAR buckets" width="900" />
+  <br/>
+  <em>Live dashboard reading from PostgreSQL. PAR-30 and Default Rate are above their thresholds, so the AI agent raised alerts.</em>
 </p>
 
 ---
@@ -262,24 +269,29 @@ Set `DB_MODE=external` in `.env` (plus `DB_PORT`, `DB_PASSWORD`, …), run `dock
 - [x] PostgreSQL Star Schema & ETL pipeline
 - [x] KPI computation views & stored procedures
 - [x] AI Agent with LangChain (Monitor → Investigate → Alert)
-- [x] Power BI Dashboard + Web Dashboard
+- [x] Live web dashboard + REST API for KPI querying
+- [x] Built-in PostgreSQL (runs without Docker)
+- [x] Automated Excel report generation
+- [ ] Power BI dashboard file (connection guide available in `powerbi/`)
 - [ ] ML-based anomaly detection (Isolation Forest / LSTM)
 - [ ] Multi-channel alerting (Email, MS Teams, PagerDuty)
-- [ ] REST API layer for KPI querying
-- [ ] Automated report generation (PDF / Excel)
+- [ ] PDF report generation
 
 ---
 
-## 🤝 Contributing
+## 🤝 Feedback
 
-Contributions, issues, and feature requests are welcome!  
-Feel free to open an issue or submit a pull request.
+Feedback and suggestions are welcome. Feel free to open an issue.
 
 ---
 
 ## 📜 License
 
-MIT License — see [LICENSE](LICENSE) for details.
+**© 2026 sh1vxn. All rights reserved.**
+
+This code is published for viewing and evaluation only (for example by recruiters and interviewers).
+Copying, modifying, redistributing or using it in other projects is not permitted without written permission.
+See [LICENSE](LICENSE) for details.
 
 ---
 
