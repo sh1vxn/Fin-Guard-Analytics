@@ -5,6 +5,8 @@
 --          Data lands here first, then ETL promotes to warehouse schema.
 -- =============================================================================
 
+CREATE SCHEMA IF NOT EXISTS staging;
+
 -- ─── Raw Customers ───────────────────────────────────────────────────────────
 CREATE TABLE IF NOT EXISTS staging.raw_customers (
     customer_id         TEXT,

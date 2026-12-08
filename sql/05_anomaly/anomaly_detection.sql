@@ -54,7 +54,7 @@ BEGIN
         ROUND(AVG(wd.principal_amount), 2)                               AS avg_loan_amount
     FROM window_defaults wd
     GROUP BY wd.risk_tier, wd.product_category, wd.region_state
-    ORDER BY default_rate_pct DESC;
+    ORDER BY 6 DESC;
 END;
 $$;
 

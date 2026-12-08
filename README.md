@@ -6,7 +6,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Active-brightgreen?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Python-3.10+-blue?style=for-the-badge&logo=python" />
+  <img src="https://img.shields.io/badge/Python-3.11+-blue?style=for-the-badge&logo=python" />
   <img src="https://img.shields.io/badge/PostgreSQL-15-336791?style=for-the-badge&logo=postgresql" />
   <img src="https://img.shields.io/badge/LangChain-AI%20Agent-orange?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Power%20BI-Dashboard-F2C811?style=for-the-badge&logo=powerbi" />
@@ -151,12 +151,11 @@ The autonomous AI agent is the most powerful piece of this project. Here's its d
 ## 📁 Project Structure
 
 ```
-Fin-Guard Analytics/
+Fin-Guard-Analytics/
 │
 ├── 📂 data/
-│   ├── raw/                    # Raw CSV files from Kaggle / BigQuery
-│   ├── processed/              # Cleaned & transformed exports
-│   └── samples/                # Small sample datasets for testing
+│   ├── raw/                    # Generated / raw CSV files (git-ignored)
+│   └── processed/              # Agent state & logs (git-ignored)
 │
 ├── 📂 sql/
 │   ├── 01_schema/              # DDL – create tables, star schema
@@ -165,12 +164,13 @@ Fin-Guard Analytics/
 │   ├── 04_kpis/                # KPI calculation views & stored procedures
 │   └── 05_anomaly/             # Anomaly detection SQL logic
 │
-├── 📂 excel/
-│   └── reports/                # Pivot-table Excel prototypes
+├── 📂 scripts/
+│   ├── generate_sample_data.py # Synthetic loan / transaction data
+│   ├── setup_database.py       # One-shot warehouse build
+│   └── generate_excel_report.py# Excel KPI report
 │
 ├── 📂 powerbi/
-│   ├── dashboard.pbix          # Power BI dashboard file
-│   └── README.md               # Connection & usage guide
+│   └── README.md               # Power BI connection & usage guide
 │
 ├── 📂 agent/
 │   ├── main.py                 # Entry point for the AI agent
@@ -183,11 +183,6 @@ Fin-Guard Analytics/
 │       ├── sql_tool.py
 │       ├── kpi_tool.py
 │       └── alert_tool.py
-│
-├── 📂 notebooks/
-│   ├── 01_eda.ipynb            # Exploratory Data Analysis
-│   ├── 02_feature_engineering.ipynb
-│   └── 03_model_validation.ipynb
 │
 ├── 📂 dashboard/               # Standalone HTML/JS dashboard (web preview)
 │   ├── index.html
@@ -210,44 +205,45 @@ Fin-Guard Analytics/
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Docker & Docker Compose installed
-- Python 3.10+
-- OpenAI API key
-- Slack Workspace (for alerts)
+- Python 3.11+
+- PostgreSQL 15+ (via Docker, or a local install)
+- *Optional:* OpenAI API key (AI summaries) and a Slack webhook (alerts). Without them the agent still runs: it logs raw SQL findings and skips Slack.
 
-### Step 1 — Spin up the Database
+### Step 1 — Configure Secrets
 ```bash
-docker-compose up -d
+cp .env.example .env
+# Edit .env: set DB_PASSWORD (and optionally OPENAI_API_KEY, SLACK_WEBHOOK_URL)
 ```
 
-### Step 2 — Load Schema & Run ETL
+### Step 2 — Start PostgreSQL
 ```bash
-psql -U fingard -d fingard_db -f sql/01_schema/create_star_schema.sql
-psql -U fingard -d fingard_db -f sql/02_etl/load_and_transform.sql
-psql -U fingard -d fingard_db -f sql/04_kpis/create_kpi_views.sql
+docker compose up -d
 ```
+*(Or point `DB_HOST` / `DB_PORT` in `.env` at your own PostgreSQL server.)*
 
 ### Step 3 — Install Python Dependencies
 ```bash
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### Step 4 — Configure Secrets
+### Step 4 — Generate Sample Data & Build the Warehouse
 ```bash
-cp .env.example .env
-# Fill in: DB credentials, OpenAI API key, Slack webhook URL
+python scripts/generate_sample_data.py   # writes CSVs to data/raw/
+python scripts/setup_database.py         # schema → load CSVs → ETL → KPI views → functions
 ```
 
 ### Step 5 — Launch the AI Agent Monitor
 ```bash
-python agent/main.py
+python -m agent.main
 ```
 
-### Step 6 — Open the Web Dashboard
+### Step 6 — Excel Report & Web Dashboard
 ```bash
-# Simply open in your browser:
-dashboard/index.html
+python scripts/generate_excel_report.py  # writes excel/reports/FinGuard_Report_<date>.xlsx
 ```
+Open `dashboard/index.html` in your browser.
 
 ---
 

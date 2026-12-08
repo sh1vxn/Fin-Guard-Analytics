@@ -7,12 +7,16 @@ Orchestrates the full monitoring loop:
   3. Investigator result is sent via SlackNotifier
   4. State is persisted to disk after every poll
 
-Run: python agent/main.py
+Run (from the project root): python -m agent.main   (or: python agent/main.py)
 """
 
 from __future__ import annotations
 
 import sys
+from pathlib import Path
+
+# Allow `python agent/main.py` as well as `python -m agent.main`
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import time
 import signal
 from datetime import datetime, timezone
@@ -67,7 +71,7 @@ def print_kpi_dashboard(snapshot, breaches: list[ThresholdBreach]) -> None:
     table.add_column("Status",         justify="center")
 
     kpis = [
-        ("PAR-30 (30d avg %)",            snapshot.par30_30d_avg,             settings.par30_threshold),
+        ("PAR-30 Rate (%)",               snapshot.par30_30d_avg,             settings.par30_threshold),
         ("Default Rate (%)",              snapshot.current_month_default_rate, settings.default_rate_threshold),
         ("Anomaly Count (Yesterday)",     snapshot.anomaly_count_yesterday,    settings.anomaly_count_threshold),
         ("NPL Ratio (%)",                 snapshot.overall_npl_ratio,          settings.npl_ratio_threshold),

@@ -1,5 +1,3 @@
-version: "3.9"
-
 # ⚠️  Copy .env.example → .env and fill in your credentials before running.
 # Never commit .env to version control.
 

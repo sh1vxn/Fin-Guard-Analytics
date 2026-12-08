@@ -15,7 +15,6 @@ from __future__ import annotations
 
 import csv
 import random
-import uuid
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -26,6 +25,8 @@ except ImportError:
     HAS_NUMPY = False
 
 random.seed(42)
+if HAS_NUMPY:
+    np.random.seed(42)
 
 OUTPUT_DIR = Path(__file__).parent.parent / "data" / "raw"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -35,7 +36,7 @@ N_CUSTOMERS    = 5_000
 N_LOANS        = 12_000
 N_TRANSACTIONS = 60_000
 START_DATE     = date(2021, 1, 1)
-END_DATE       = date(2024, 12, 31)
+END_DATE       = date.today()
 
 # --- Reference Data ---
 FIRST_NAMES = [
@@ -146,7 +147,7 @@ def generate_customers() -> list[dict]:
             "city", "state", "country"
         ])
         for _ in range(N_CUSTOMERS):
-            cid    = f"CUST{str(uuid.uuid4().int)[:10]}"
+            cid    = f"CUST{random.getrandbits(64):010d}"[:14]
             fn     = random.choice(FIRST_NAMES)
             ln     = random.choice(LAST_NAMES)
             dob    = rand_date(date(1950, 1, 1), date(2000, 12, 31))
@@ -177,7 +178,7 @@ def generate_loans(customers: list[dict]) -> list[dict]:
         for _ in range(N_LOANS):
             cust      = random.choice(customers)
             product   = random.choice(LOAN_PRODUCTS)
-            lid       = f"LOAN{str(uuid.uuid4().int)[:12]}"
+            lid       = f"LOAN{random.getrandbits(64):012d}"[:16]
             issue     = rand_date()
             tenure    = random.randint(product[6], product[7])
             maturity  = issue + timedelta(days=tenure * 30)
@@ -213,7 +214,7 @@ def generate_transactions(customers: list[dict], loans: list[dict]) -> None:
             "city", "state", "country"
         ])
         for _ in range(N_TRANSACTIONS):
-            tid   = f"TXN{str(uuid.uuid4().int)[:14]}"
+            tid   = f"TXN{random.getrandbits(64):014d}"[:17]
             ref   = random.choice(all_refs)
             cust  = ref.get("customer_id", "")
             loan  = ref.get("loan_id", "")

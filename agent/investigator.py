@@ -44,11 +44,17 @@ class Investigator:
 
     def __init__(self) -> None:
         self._engine = sa.create_engine(settings.db_url, pool_pre_ping=True)
-        self._llm = ChatOpenAI(
-            model=settings.openai_model,
-            api_key=settings.openai_api_key,
-            temperature=0,
-            max_tokens=600,
+        # Only build the LLM client when a key is configured; without one the
+        # agent still runs and returns the raw SQL findings instead.
+        self._llm = (
+            ChatOpenAI(
+                model=settings.openai_model,
+                api_key=settings.openai_api_key,
+                temperature=0,
+                max_tokens=600,
+            )
+            if settings.openai_api_key
+            else None
         )
 
     # ── SQL Helpers ───────────────────────────────────────────────────────────
@@ -144,7 +150,7 @@ Please provide root-cause analysis and recommended actions.
         else:
             raw_data = "⚠️ No specific investigation query available for this KPI."
 
-        if not settings.openai_api_key:
+        if self._llm is None:
             logger.warning("[Investigator] No OpenAI API key – returning raw data only.")
             return raw_data
 

@@ -32,6 +32,11 @@ OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 engine = sa.create_engine(settings.db_url)
 
 
+def _num(v) -> float:
+    """NULL/NaN-safe float (pandas turns SQL NULLs into NaN, which xlsxwriter rejects)."""
+    return 0.0 if v is None or pd.isna(v) else float(v)
+
+
 # ── Data Fetchers ─────────────────────────────────────────────────────────────
 
 def fetch(query: str) -> pd.DataFrame:
@@ -135,10 +140,10 @@ def write_excel_report() -> Path:
             ]
             for r_idx, (label, value, threshold) in enumerate(kpi_rows, start=4):
                 ws.write(r_idx, 0, label)
-                ws.write(r_idx, 1, float(value) if value is not None else 0)
+                ws.write(r_idx, 1, _num(value))
                 ws.write(r_idx, 2, threshold if threshold else "N/A")
                 if threshold and value is not None:
-                    val = float(value)
+                    val = _num(value)
                     if val > threshold * 1.5:
                         fmt, status = crit_fmt, "🔴 CRITICAL"
                     elif val > threshold:
@@ -166,7 +171,7 @@ def write_excel_report() -> Path:
             ws2.write(r_idx, 2, str(row.month_name).strip())
             ws2.write(r_idx, 3, row.total_loans_issued, int_fmt)
             ws2.write(r_idx, 4, row.defaults,           int_fmt)
-            ws2.write(r_idx, 5, float(row.default_rate_pct or 0) / 100, pct_fmt)
+            ws2.write(r_idx, 5, _num(row.default_rate_pct) / 100, pct_fmt)
             ws2.write(r_idx, 6, row.ytd_defaults,       int_fmt)
 
         # Embed a line chart
@@ -198,9 +203,9 @@ def write_excel_report() -> Path:
             ws3.write(2, col, h, hdr_fmt)
         for r_idx, row in enumerate(df3.itertuples(index=False), start=3):
             ws3.write(r_idx, 0, str(row.full_date))
-            ws3.write(r_idx, 1, float(row.par30_pct or 0) / 100, pct_fmt)
-            ws3.write(r_idx, 2, float(row.par30_7d_avg or 0) / 100, pct_fmt)
-            ws3.write(r_idx, 3, float(row.par30_30d_avg or 0) / 100, pct_fmt)
+            ws3.write(r_idx, 1, _num(row.par30_pct) / 100, pct_fmt)
+            ws3.write(r_idx, 2, _num(row.par30_7d_avg) / 100, pct_fmt)
+            ws3.write(r_idx, 3, _num(row.par30_30d_avg) / 100, pct_fmt)
     except Exception as e:
         ws3.write(3, 0, f"Error: {e}")
 
@@ -215,7 +220,7 @@ def write_excel_report() -> Path:
         for col, h in enumerate(headers4):
             ws4.write(2, col, h, hdr_fmt)
         for r_idx, row in enumerate(df4.itertuples(index=False), start=3):
-            for col_idx, val in enumerate(row[1:], start=0):
+            for col_idx, val in enumerate(row):
                 ws4.write(r_idx, col_idx, str(val) if val is not None else "")
     except Exception as e:
         ws4.write(3, 0, f"Error: {e}")
@@ -230,7 +235,7 @@ def write_excel_report() -> Path:
         for col, h in enumerate(list(df5.columns)):
             ws5.write(2, col, h, hdr_fmt)
         for r_idx, row in enumerate(df5.itertuples(index=False), start=3):
-            for col_idx, val in enumerate(row[1:], start=0):
+            for col_idx, val in enumerate(row):
                 ws5.write(r_idx, col_idx, str(val) if val is not None else "")
     except Exception as e:
         ws5.write(3, 0, f"Error: {e}")

@@ -36,6 +36,9 @@ def run_sql_query(query: str) -> str:
 
     try:
         with _engine.connect() as conn:
+            # Enforce read-only at the database level: the prefix check alone
+            # can be bypassed with stacked statements ("SELECT 1; DROP ...").
+            conn.execute(sa.text("SET TRANSACTION READ ONLY"))
             result = conn.execute(sa.text(query))
             df = pd.DataFrame(result.fetchmany(25), columns=result.keys())
 

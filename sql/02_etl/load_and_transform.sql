@@ -130,7 +130,7 @@ WITH enriched_loans AS (
         TRIM(rl.loan_id)                                    AS loan_id,
         dc.customer_key,
         dlp.product_key,
-        dr.region_key,
+        reg.region_key,
         TO_CHAR(NULLIF(rl.issue_date,'')::DATE, 'YYYYMMDD')::INT         AS issue_date_key,
         TO_CHAR(NULLIF(rl.maturity_date,'')::DATE, 'YYYYMMDD')::INT      AS maturity_date_key,
         NULLIF(rl.principal_amount, '')::NUMERIC(18,2)                    AS principal_amount,
@@ -140,15 +140,14 @@ WITH enriched_loans AS (
         UPPER(TRIM(rl.loan_status))                                       AS loan_status,
         COALESCE(NULLIF(rl.days_past_due, '')::SMALLINT, 0)              AS days_past_due,
         -- Derived KPI flags
-        COALESCE(NULLIF(rl.days_past_due,'')::SMALLINT, 0) > 90          AS is_npl,
+        COALESCE(NULLIF(rl.days_past_due,'')::SMALLINT, 0) >= 90         AS is_npl,
         COALESCE(NULLIF(rl.days_past_due,'')::SMALLINT, 0) BETWEEN 30 AND 89 AS is_par30
     FROM staging.raw_loans rl
     INNER JOIN warehouse.dim_customer  dc  ON dc.customer_id = TRIM(rl.customer_id) AND dc.is_current
     INNER JOIN warehouse.dim_loan_product dlp ON dlp.product_code = UPPER(TRIM(rl.product_code))
-    INNER JOIN warehouse.dim_customer dc2     ON dc2.customer_id  = TRIM(rl.customer_id)
     -- Join to region via customer city (denormalise)
     LEFT  JOIN (
-        SELECT DISTINCT customer_id, region_key
+        SELECT DISTINCT dcc.customer_id, dr2.region_key
         FROM warehouse.dim_customer dcc
         INNER JOIN staging.raw_customers src ON src.customer_id = dcc.customer_id
         INNER JOIN warehouse.dim_region dr2   ON dr2.region_id = MD5(LOWER(TRIM(src.city))||'|'||LOWER(TRIM(src.state)))

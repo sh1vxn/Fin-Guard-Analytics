@@ -5,10 +5,6 @@
 --          fact tables, indexes, and audit columns.
 -- =============================================================================
 
--- ─── Extensions ──────────────────────────────────────────────────────────────
-CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
-CREATE EXTENSION IF NOT EXISTS "pg_trgm";   -- fuzzy text search
-
 -- ─── Schema ──────────────────────────────────────────────────────────────────
 CREATE SCHEMA IF NOT EXISTS staging;    -- raw ingested data
 CREATE SCHEMA IF NOT EXISTS warehouse;  -- cleaned star schema
@@ -36,7 +32,7 @@ CREATE TABLE IF NOT EXISTS warehouse.dim_date (
     fiscal_period   VARCHAR(7)                    -- e.g. "FY24Q1"
 );
 
--- Populate dim_date for 2018-01-01 → 2030-12-31
+-- Populate dim_date for 2018-01-01 → 2060-12-31 (covers 30-year mortgage maturities)
 INSERT INTO warehouse.dim_date
 SELECT
     TO_CHAR(d, 'YYYYMMDD')::INTEGER  AS date_key,
@@ -53,7 +49,7 @@ SELECT
     EXTRACT(ISODOW  FROM d) IN (6,7) AS is_weekend,
     FALSE                            AS is_holiday,
     'FY' || TO_CHAR(d, 'YY') || 'Q' || EXTRACT(QUARTER FROM d)::TEXT AS fiscal_period
-FROM generate_series('2018-01-01'::DATE, '2030-12-31'::DATE, '1 day') AS g(d)
+FROM generate_series('2018-01-01'::DATE, '2060-12-31'::DATE, '1 day') AS g(d)
 ON CONFLICT DO NOTHING;
 
 
@@ -64,8 +60,6 @@ CREATE TABLE IF NOT EXISTS warehouse.dim_customer (
     first_name          VARCHAR(100),
     last_name           VARCHAR(100),
     date_of_birth       DATE,
-    age                 SMALLINT GENERATED ALWAYS AS
-                            (EXTRACT(YEAR FROM AGE(date_of_birth))::SMALLINT) STORED,
     gender              CHAR(1),                  -- M / F / O
     email               VARCHAR(255),
     phone               VARCHAR(30),
@@ -94,7 +88,7 @@ CREATE TABLE IF NOT EXISTS warehouse.dim_customer (
 -- dim_region: Geographic hierarchy
 CREATE TABLE IF NOT EXISTS warehouse.dim_region (
     region_key      SERIAL PRIMARY KEY,
-    region_id       VARCHAR(20)  NOT NULL UNIQUE,
+    region_id       VARCHAR(32)  NOT NULL UNIQUE,   -- MD5(city|state)
     city            VARCHAR(100),
     state           VARCHAR(100),
     country         VARCHAR(100),

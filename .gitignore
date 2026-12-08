@@ -40,3 +40,6 @@ postgres_data/
 # ── OS ───────────────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
+
+# ── Stray nested clone (separate git repo, not part of this project) ─────────
+Fin-Guard-Analytics/
