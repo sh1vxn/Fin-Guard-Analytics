@@ -4,10 +4,10 @@ Fin-Guard Analytics - Project Runner
 One place to run every part of the project. Use it from the project root:
 
     python run.py install    Install backend Python packages (first time)
-    python run.py start      -> EVERYTHING: start DB, build it if needed, run the agent
+    python run.py start      -> EVERYTHING: DB + live dashboard + AI agent
     python run.py setup      Generate sample data + (re)build the database
     python run.py agent      Start the AI monitoring agent (backend)
-    python run.py frontend   Open the web dashboard in your browser
+    python run.py frontend   Live web dashboard at http://localhost:8000 (API + UI)
     python run.py report     Build the Excel KPI report      -> excel/reports/
     python run.py data       Only regenerate the sample CSVs -> data/raw/
 
@@ -34,12 +34,37 @@ ENV_FILE = ROOT / ".env"
 SETUP_MARKER = ROOT / "data" / "pgdata" / ".finguard_setup_done"
 
 
-def _python(*args: str) -> int:
-    """Run a Python command with backend/ importable (so `import agent` works)."""
+API_PORT = int(os.environ.get("API_PORT", "8000"))
+
+
+def _env() -> dict:
     env = os.environ.copy()
     env["PYTHONPATH"] = str(BACKEND) + os.pathsep + env.get("PYTHONPATH", "")
     env.setdefault("PYTHONIOENCODING", "utf-8")   # emoji output on Windows consoles
-    return subprocess.call([sys.executable, *args], cwd=ROOT, env=env)
+    return env
+
+
+def _python(*args: str) -> int:
+    """Run a Python command with backend/ importable (so `import agent` works)."""
+    return subprocess.call([sys.executable, *args], cwd=ROOT, env=_env())
+
+
+def _open_browser_when_ready(url: str) -> None:
+    """Open the dashboard once the API answers (runs in a background thread)."""
+    import threading
+    import time
+    import urllib.request
+
+    def wait_and_open() -> None:
+        for _ in range(60):
+            try:
+                urllib.request.urlopen(url + "/api/health", timeout=1)
+                webbrowser.open(url)
+                return
+            except OSError:
+                time.sleep(0.5)
+
+    threading.Thread(target=wait_and_open, daemon=True).start()
 
 
 def _ensure_env() -> None:
@@ -92,7 +117,17 @@ def start() -> int:
         rc = setup()
         if rc:
             return rc
-    return agent()
+    rc = _ensure_db()
+    if rc:
+        return rc
+    # Dashboard API in the background, agent in the foreground (Ctrl+C stops both)
+    url = f"http://localhost:{API_PORT}"
+    api = subprocess.Popen([sys.executable, str(BACKEND / "api.py"), str(API_PORT)], cwd=ROOT, env=_env())
+    _open_browser_when_ready(url)
+    try:
+        return _python("-m", "agent.main")
+    finally:
+        api.terminate()
 
 
 def report() -> int:
@@ -100,10 +135,12 @@ def report() -> int:
 
 
 def frontend() -> int:
-    page = FRONTEND / "index.html"
-    print(f"Opening {page}")
-    webbrowser.open(page.as_uri())
-    return 0
+    """Serve the dashboard + live data API and open it in the browser."""
+    rc = _ensure_db()
+    if rc:
+        return rc
+    _open_browser_when_ready(f"http://localhost:{API_PORT}")
+    return _python(str(BACKEND / "api.py"), str(API_PORT))
 
 
 def db_start() -> int:

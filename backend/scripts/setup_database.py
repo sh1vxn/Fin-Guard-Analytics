@@ -74,7 +74,10 @@ def main() -> None:
     )
     conn.autocommit = True
     with conn.cursor() as cur:
-        print("[1/3] Creating schemas & tables")
+        print("[1/3] Creating schemas & tables (fresh build)")
+        # Rebuild from scratch so re-runs never mix old and new data.
+        # Only this project's schemas are touched.
+        cur.execute("DROP SCHEMA IF EXISTS reporting, warehouse, staging CASCADE")
         for f in SCHEMA_FILES:
             run_sql_file(cur, f)
         print("[2/3] Loading CSVs into staging")

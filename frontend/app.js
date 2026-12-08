@@ -491,8 +491,8 @@ function dismissAlert() {
     document.getElementById('alert-banner').style.display = 'none';
 }
 
-// Show on load for the breach demo
-setTimeout(() => {
+// Show on load for the breach demo – demo mode only; live.js cancels it
+const demoAlertTimer = setTimeout(() => {
     showAlert('⚠️ Default Rate breach detected (3.71% > 3.0%). AI investigation in progress. Slack alert dispatched to #fin-guard-alerts.');
     // Also show toast on the AI bubble
     showAIToast('Default Rate breach: 3.71% > 3.0% threshold');
@@ -606,8 +606,8 @@ function addAgentLogEntry(type, badge, message) {
     }
 }
 
-// Simulate live agent polling (every 15 seconds)
-setInterval(() => {
+// Simulate live agent polling (every 15 seconds) – demo mode only; live.js stops it
+const demoAgentTimer = setInterval(() => {
     const pollNum = Math.floor(Math.random() * 900) + 48;
     const par30 = (Math.random() * 2 + 2.8).toFixed(2);
     const defRate = (Math.random() * 1.5 + 2.8).toFixed(2);

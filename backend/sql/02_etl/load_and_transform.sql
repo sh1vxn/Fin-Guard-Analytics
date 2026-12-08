@@ -11,28 +11,30 @@ BEGIN;
 -- STEP 1: Load Dimension: dim_region
 -- ─────────────────────────────────────────────────────────────────────────────
 WITH deduplicated_regions AS (
-    SELECT DISTINCT
-        LOWER(TRIM(city))    AS city,
-        LOWER(TRIM(state))   AS state,
-        LOWER(TRIM(country)) AS country,
-        -- Derive region_id from city/state combination
-        MD5(LOWER(TRIM(city)) || '|' || LOWER(TRIM(state))) AS region_id
+    -- Match on lower-case city|state, but keep the source spelling for display
+    -- (INITCAP would turn "USA" into "Usa" and "NSW" into "Nsw")
+    SELECT
+        MD5(LOWER(TRIM(city)) || '|' || LOWER(TRIM(state))) AS region_id,
+        MIN(TRIM(city))    AS city,
+        MIN(TRIM(state))   AS state,
+        MIN(TRIM(country)) AS country
     FROM staging.raw_customers
     WHERE city IS NOT NULL
       AND state IS NOT NULL
       AND country IS NOT NULL
+    GROUP BY 1
 ),
 region_tier AS (
     SELECT *,
         CASE
-            WHEN city IN ('new york','los angeles','chicago','houston','london','mumbai','delhi') THEN 'URBAN'
+            WHEN LOWER(city) IN ('new york','los angeles','chicago','houston','london','mumbai','delhi') THEN 'URBAN'
             WHEN city IS NOT NULL THEN 'SEMI-URBAN'
             ELSE 'RURAL'
         END AS region_tier
     FROM deduplicated_regions
 )
 INSERT INTO warehouse.dim_region (region_id, city, state, country, region_tier)
-SELECT region_id, INITCAP(city), INITCAP(state), INITCAP(country), region_tier
+SELECT region_id, city, state, country, region_tier
 FROM region_tier
 ON CONFLICT (region_id) DO UPDATE
     SET city        = EXCLUDED.city,

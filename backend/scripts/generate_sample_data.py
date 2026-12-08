@@ -81,8 +81,9 @@ LOAN_PRODUCTS = [
     ("ST001", "Student Loan Federal",    "STUDENT",  "Federal",      4.50,   7.00, 120, 240, False, ""),
 ]
 
+# Realistic retail-lending mix: ~3% defaulted, most active loans current
 LOAN_STATUSES = (
-    ["ACTIVE"] * 70 + ["CLOSED"] * 15 + ["DEFAULTED"] * 8 + ["RESTRUCTURED"] * 7
+    ["ACTIVE"] * 78 + ["CLOSED"] * 15 + ["DEFAULTED"] * 3 + ["RESTRUCTURED"] * 4
 )
 
 TXN_TYPES = (
@@ -189,11 +190,14 @@ def generate_loans(customers: list[dict]) -> list[dict]:
             if status == "DEFAULTED":
                 dpd = random.randint(90, 365)
             elif status == "ACTIVE":
-                dpd = random.choices(
-                    population=list(range(0, 90)),
-                    weights=[85] + [1] * 89,
-                    k=1
-                )[0]
+                # 90% current, 6% early arrears (1-29 DPD), 4% in PAR-30 (30-89 DPD)
+                r = random.random()
+                if r < 0.90:
+                    dpd = 0
+                elif r < 0.96:
+                    dpd = random.randint(1, 29)
+                else:
+                    dpd = random.randint(30, 89)
             outstanding = round(principal * random.uniform(0.1, 1.0), 2) if status != "CLOSED" else 0
             w.writerow([lid, cust["customer_id"], product[0], issue, maturity,
                         principal, rate, tenure, status, dpd, outstanding])

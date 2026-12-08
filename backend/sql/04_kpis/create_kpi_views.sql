@@ -172,9 +172,11 @@ ORDER BY dd.year, dd.month_num, npl_ratio_pct DESC;
 CREATE OR REPLACE VIEW reporting.vw_kpi_snapshot AS
 SELECT
     NOW()                                                            AS snapshot_ts,
-    -- PAR30
-    (SELECT ROUND(AVG(par30_pct), 4) FROM reporting.vw_par30
-     WHERE full_date >= CURRENT_DATE - 30)                          AS par30_30d_avg,
+    -- PAR-30: portfolio-wide share of outstanding balance 30+ days past due
+    -- (docs/kpi_definitions.md). Column name kept for compatibility.
+    (SELECT ROUND(SUM(outstanding_balance) FILTER (WHERE is_par30 OR is_npl) * 100.0
+                  / NULLIF(SUM(outstanding_balance), 0), 4)
+     FROM warehouse.fact_loan WHERE loan_status <> 'CLOSED')        AS par30_30d_avg,
     -- Default Rate (current month)
     (SELECT ROUND(default_rate_pct, 4) FROM reporting.vw_default_rate
      WHERE year = EXTRACT(YEAR FROM NOW())

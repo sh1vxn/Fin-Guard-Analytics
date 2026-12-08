@@ -941,3 +941,7 @@ body {
 .count-up {
   transition: all 0.8s cubic-bezier(0.23, 1, 0.32, 1);
 }
+
+/* Demo-data mode (dashboard opened without the backend API) */
+.live-indicator.demo { background: rgba(217,119,6,0.1); color: var(--warning); border-color: rgba(217,119,6,0.3); }
+.live-indicator.demo .pulse-dot { background: var(--warning); }

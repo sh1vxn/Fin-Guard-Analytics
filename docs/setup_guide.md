@@ -18,8 +18,7 @@
 py -3.11 -m venv .venv          # macOS/Linux: python3.11 -m venv .venv
 .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 python run.py install
-python run.py start              # creates .env, starts DB, builds it, runs the agent
-python run.py frontend           # opens the web dashboard
+python run.py start              # creates .env, builds the DB, opens the live dashboard, runs the agent
 ```
 
 The built-in PostgreSQL 16 server stores its files in `data/pgdata/` and listens on
@@ -123,10 +122,17 @@ python run.py report
 
 ## Step 7: View the Web Dashboard
 
-Run `python run.py frontend` (or open `frontend/index.html` in any modern browser).
+Run `python run.py frontend` and open http://localhost:8000 (it opens automatically).
 
-No server required – the dashboard uses Chart.js via CDN with simulated data.
-For live data, point it to a REST API wrapper around your KPI views.
+`backend/api.py` serves the page and live JSON from the KPI views:
+
+| Endpoint | Returns |
+|---|---|
+| `/api/dashboard?days=90` | All KPIs, charts, regional table, agent activity |
+| `/api/investigate?kpi=default` | Root-cause rows (`default`, `par30`, `anomaly`, `npl`) + AI summary if `OPENAI_API_KEY` is set |
+| `/api/health` | `{"ok": true}` |
+
+Opening `frontend/index.html` directly as a file shows built-in demo data instead (navbar: **DEMO DATA**).
 
 ---
 

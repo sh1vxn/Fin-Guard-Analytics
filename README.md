@@ -158,6 +158,7 @@ Fin-Guard-Analytics/
 ├── 📂 backend/                 # Python + SQL: database, ETL, AI agent, reports
 │   ├── requirements.txt        # Python dependencies
 │   ├── local_db.py             # Built-in PostgreSQL (start/stop)
+│   ├── api.py                  # Dashboard server + live data API (/api/...)
 │   ├── 📂 agent/               # AI monitoring agent
 │   │   ├── main.py             # Agent entry point (scheduler loop)
 │   │   ├── config.py           # Settings loaded from .env
@@ -178,9 +179,10 @@ Fin-Guard-Analytics/
 │       └── generate_excel_report.py  # Excel KPI report
 │
 ├── 📂 frontend/                # Web dashboard (HTML / CSS / Chart.js)
-│   ├── index.html
-│   ├── app.js
-│   └── styles.css
+│   ├── index.html              # Page layout
+│   ├── styles.css              # Look & feel
+│   ├── app.js                  # Charts & interactions (demo data built in)
+│   └── live.js                 # Loads live data from the API into the page
 │
 ├── 📂 data/                    # Generated at runtime (git-ignored)
 │   ├── pgdata/                 # Built-in PostgreSQL database files
@@ -224,20 +226,20 @@ python run.py install
 ```bash
 python run.py start
 ```
-On the first run this creates `.env`, starts the built-in database, generates sample data, builds the warehouse, and then starts the AI agent. Later runs go straight to the agent. Press **Ctrl+C** to stop the agent.
+On the first run this creates `.env`, starts the built-in database, generates sample data and builds the warehouse. Then it opens the **live dashboard** at http://localhost:8000 and starts the **AI agent**. Later runs skip the build. Press **Ctrl+C** to stop.
 
 ### All commands
 
 | Command | What it does |
 |---|---|
-| `python run.py start` | ▶ Everything: start the DB, build it if needed, run the agent |
+| `python run.py start` | ▶ Everything: database + live dashboard + AI agent |
 | `python run.py agent` | ▶ **Backend**: the AI monitoring agent |
-| `python run.py frontend` | ▶ **Frontend**: open the web dashboard in your browser |
+| `python run.py frontend` | ▶ **Frontend**: live dashboard at http://localhost:8000 (without the agent) |
 | `python run.py report` | Build the Excel report → `excel/reports/` |
 | `python run.py setup` | Regenerate sample data and rebuild the database |
 | `python run.py db-status` / `db-stop` | Check or stop the built-in database |
 
-> The web dashboard currently shows simulated demo data; it is not yet connected to the backend database.
+> The dashboard reads live data from PostgreSQL through `backend/api.py` and refreshes every 60 s; the navbar shows **LIVE · PostgreSQL**. Opened directly as a file (no server) it falls back to demo data and shows **DEMO DATA**.
 
 ### Optional: use Docker or your own PostgreSQL instead
 Set `DB_MODE=external` in `.env` (plus `DB_PORT`, `DB_PASSWORD`, …), run `docker compose up -d` (or point at your server), then `python run.py setup` and `python run.py agent`. This mode also works on Python 3.13.

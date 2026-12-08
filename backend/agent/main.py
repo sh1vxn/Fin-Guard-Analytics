@@ -138,12 +138,18 @@ def run_monitoring_cycle() -> None:
 
     # 7. Resolve alerts for KPIs that are now back to normal
     breached_names = {b.kpi_name for b in breaches}
+    current_values = {   # report today's value in the resolution, not the breach value
+        "PAR-30 Rate (%)":           snapshot.par30_30d_avg,
+        "Default Rate (%)":          snapshot.current_month_default_rate,
+        "Anomaly Count (Yesterday)": snapshot.anomaly_count_yesterday,
+        "NPL Ratio (%)":             snapshot.overall_npl_ratio,
+    }
     for alert in state.active_alerts:
         if not alert.get("resolved") and alert["kpi_name"] not in breached_names:
             logger.info(f"[Agent] Resolving alert: {alert['kpi_name']}")
             notifier.send_resolution(
                 alert["kpi_name"],
-                alert["current_value"],
+                float(current_values.get(alert["kpi_name"], alert["current_value"]) or 0),
                 alert["threshold"],
             )
             state.resolve_alert(alert["kpi_name"])
