@@ -7,7 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Status-Active-brightgreen?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Python-3.11+-blue?style=for-the-badge&logo=python" />
-  <img src="https://img.shields.io/badge/PostgreSQL-15-336791?style=for-the-badge&logo=postgresql" />
+  <img src="https://img.shields.io/badge/PostgreSQL-16%20built--in-336791?style=for-the-badge&logo=postgresql" />
   <img src="https://img.shields.io/badge/LangChain-AI%20Agent-orange?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Power%20BI-Dashboard-F2C811?style=for-the-badge&logo=powerbi" />
   <img src="https://img.shields.io/badge/Docker-Containerized-2496ED?style=for-the-badge&logo=docker" />
@@ -157,6 +157,7 @@ Fin-Guard-Analytics/
 │
 ├── 📂 backend/                 # Python + SQL: database, ETL, AI agent, reports
 │   ├── requirements.txt        # Python dependencies
+│   ├── local_db.py             # Built-in PostgreSQL (start/stop)
 │   ├── 📂 agent/               # AI monitoring agent
 │   │   ├── main.py             # Agent entry point (scheduler loop)
 │   │   ├── config.py           # Settings loaded from .env
@@ -182,13 +183,14 @@ Fin-Guard-Analytics/
 │   └── styles.css
 │
 ├── 📂 data/                    # Generated at runtime (git-ignored)
+│   ├── pgdata/                 # Built-in PostgreSQL database files
 │   ├── raw/                    # Sample CSVs
 │   └── processed/              # Agent state & logs
 ├── 📂 excel/reports/           # Generated Excel reports (git-ignored)
 ├── 📂 docs/                    # Architecture, KPI definitions, setup guide
 ├── 📂 powerbi/                 # Power BI connection guide
 │
-├── docker-compose.yml          # PostgreSQL + pgAdmin
+├── docker-compose.yml          # Optional: PostgreSQL + pgAdmin in Docker
 ├── .env.example                # Settings template → copy to .env
 └── README.md
 ```
@@ -197,43 +199,48 @@ Fin-Guard-Analytics/
 
 ## 🚀 Quick Start
 
+**No Docker or PostgreSQL install needed.** The project ships with a built-in PostgreSQL 16 server (the `pgserver` package) that runs from `data/pgdata/`.
+
 ### Prerequisites
-- Python 3.11+
-- PostgreSQL 15+ (via Docker, or a local install)
+- **Python 3.11 or 3.12** (the built-in database does not support 3.13 yet; check with `py -0` on Windows)
 - *Optional:* OpenAI API key (AI summaries) and a Slack webhook (alerts). Without them the agent still runs: it logs raw SQL findings and skips Slack.
 
 All commands run from the project root folder.
 
-### 1 — Configure settings
+### 1 — Create a virtual environment and install
 ```bash
-cp .env.example .env          # Windows: copy .env.example .env
-# Edit .env: set DB_PASSWORD (and optionally OPENAI_API_KEY, SLACK_WEBHOOK_URL)
-```
+# Windows
+py -3.11 -m venv .venv
+.venv\Scripts\activate
 
-### 2 — Start PostgreSQL
-```bash
-docker compose up -d
-```
-*(Or point `DB_HOST` / `DB_PORT` in `.env` at your own PostgreSQL server.)*
+# macOS / Linux
+python3.11 -m venv .venv
+source .venv/bin/activate
 
-### 3 — Install Python packages
-```bash
-python -m venv .venv
-# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 python run.py install
 ```
 
-### 4 — Run it
+### 2 — Run it
+```bash
+python run.py start
+```
+On the first run this creates `.env`, starts the built-in database, generates sample data, builds the warehouse, and then starts the AI agent. Later runs go straight to the agent. Press **Ctrl+C** to stop the agent.
+
+### All commands
 
 | Command | What it does |
 |---|---|
-| `python run.py setup` | Generate sample data **and** build the database (first time) |
-| `python run.py agent` | ▶ **Backend** – start the AI monitoring agent (Ctrl+C to stop) |
-| `python run.py frontend` | ▶ **Frontend** – open the web dashboard in your browser |
+| `python run.py start` | ▶ Everything: start the DB, build it if needed, run the agent |
+| `python run.py agent` | ▶ **Backend**: the AI monitoring agent |
+| `python run.py frontend` | ▶ **Frontend**: open the web dashboard in your browser |
 | `python run.py report` | Build the Excel report → `excel/reports/` |
-| `python run.py data` | Only regenerate the sample CSVs |
+| `python run.py setup` | Regenerate sample data and rebuild the database |
+| `python run.py db-status` / `db-stop` | Check or stop the built-in database |
 
 > The web dashboard currently shows simulated demo data; it is not yet connected to the backend database.
+
+### Optional: use Docker or your own PostgreSQL instead
+Set `DB_MODE=external` in `.env` (plus `DB_PORT`, `DB_PASSWORD`, …), run `docker compose up -d` (or point at your server), then `python run.py setup` and `python run.py agent`. This mode also works on Python 3.13.
 
 ---
 

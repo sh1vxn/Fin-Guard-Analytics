@@ -4,11 +4,28 @@
 
 | Tool | Version | Download |
 |------|---------|---------|
-| Docker Desktop | Latest | https://docker.com |
-| Python | ≥ 3.11 | https://python.org |
+| Docker Desktop | Latest | Optional – only for `DB_MODE=external` |
+| Python | 3.11 or 3.12 | https://python.org |
 | PostgreSQL client (psql) | ≥ 15 | Optional – only for the manual path |
 | Power BI Desktop | Latest | Microsoft Store |
 | Git | Latest | https://git-scm.com |
+
+---
+
+## Fastest path: built-in database (no Docker)
+
+```bash
+py -3.11 -m venv .venv          # macOS/Linux: python3.11 -m venv .venv
+.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
+python run.py install
+python run.py start              # creates .env, starts DB, builds it, runs the agent
+python run.py frontend           # opens the web dashboard
+```
+
+The built-in PostgreSQL 16 server stores its files in `data/pgdata/` and listens on
+`localhost:5433` (`DB_PORT` in `.env`). Stop it with `python run.py db-stop`.
+
+The steps below are the **Docker / external PostgreSQL** path (`DB_MODE=external` in `.env`).
 
 ---
 
@@ -21,6 +38,7 @@ cp .env.example .env
 ```
 
 Edit `.env` and set:
+- `DB_MODE=external` and `DB_PORT=5432`
 - `DB_PASSWORD` – any password for the local database (required)
 - `OPENAI_API_KEY` – from https://platform.openai.com (optional; without it the agent reports raw SQL findings)
 - `SLACK_WEBHOOK_URL` – from https://api.slack.com/apps → Incoming Webhooks (optional)

@@ -29,6 +29,9 @@ class Settings(BaseSettings):
     )
 
     # ─── Database ─────────────────────────────────────────────────────────────
+    # "local"    = built-in PostgreSQL started by run.py (no Docker needed)
+    # "external" = Docker (docker-compose.yml) or your own PostgreSQL server
+    db_mode:     str = "local"
     db_host:     str = "localhost"
     db_port:     int = 5432
     db_name:     str = "fingard_db"

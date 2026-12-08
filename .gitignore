@@ -34,6 +34,9 @@ powerbi/*.pbix
 *.log
 logs/
 
+# ── Built-in local database (DB_MODE=local) ───────────────────────────────────
+data/pgdata/
+
 # ── Docker ───────────────────────────────────────────────────────────────────
 postgres_data/
 

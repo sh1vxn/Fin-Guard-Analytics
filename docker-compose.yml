@@ -13,7 +13,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_DB: ${DB_NAME}
     ports:
-      - "5432:5432"
+      - "${DB_PORT:-5432}:5432"   # set DB_MODE=external in .env when using Docker
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./backend/sql/01_schema:/docker-entrypoint-initdb.d   # auto-run on first start
